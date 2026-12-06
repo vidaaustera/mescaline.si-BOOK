@@ -1,5 +1,5 @@
 import {ArrowUpRight, BookOpen} from 'lucide-react';
-import {Language} from '../data/content';
+import type {Language} from '../data/content';
 
 const BOOK = {
   cover: 'https://m.media-amazon.com/images/I/71ubPKmezWL._SL1500_.jpg',
