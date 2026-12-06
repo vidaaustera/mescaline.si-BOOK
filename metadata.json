@@ -1,0 +1,6 @@
+{
+  "name": "mescaline.si — Botanical Microdosing & Sleep Architecture",
+  "description": "Fifteen-year ethnobotanical monograph by Vida Austera Studio in English and Spanish editions, generative botanical art portal, Web3 P2P edition, and mescaline.si domain acquisition.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
