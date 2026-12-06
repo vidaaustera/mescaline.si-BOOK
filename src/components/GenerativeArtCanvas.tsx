@@ -1,4 +1,5 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
+import {Pause, Play} from 'lucide-react';
 
 export type GenerativeMode = 'phyllotaxis' | 'sleepWave' | 'ribLattice';
 
@@ -18,6 +19,16 @@ function seededRandom(seed: number): () => number {
 
 export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const timeRef = useRef(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsPlaying(!mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setIsPlaying(!event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -25,12 +36,8 @@ export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     let animationFrameId = 0;
-    let time = 0;
+    let cancelled = false;
 
     const renderFrame = (t: number) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,11 +53,9 @@ export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Deep botanical obsidian ground
       ctx.fillStyle = '#0a0f0c';
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle archival coordinate grid
       ctx.strokeStyle = 'rgba(220, 238, 226, 0.04)';
       ctx.lineWidth = 1;
       const step = 36;
@@ -77,7 +82,6 @@ export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
         const goldenAngle = Math.PI * (3 - Math.sqrt(5)) + (rand() - 0.5) * 0.008;
         const spread = (minDim * 0.42) / Math.sqrt(total);
 
-        // Outer concentric botanical rings
         for (let r = 1; r <= 4; r++) {
           ctx.beginPath();
           ctx.arc(cx, cy, (minDim * 0.43 * r) / 4, 0, Math.PI * 2);
@@ -137,8 +141,7 @@ export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
           ctx.stroke();
         }
       } else {
-        // Trichocereus rib lattice (radial star geometry)
-        const ribs = 6 + Math.floor(rand() * 4); // 6 to 9 ribs typical of Trichocereus pachanoi
+        const ribs = 6 + Math.floor(rand() * 4);
         const rings = 9;
         const maxRadius = minDim * 0.42;
 
@@ -168,7 +171,6 @@ export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
           ctx.stroke();
         }
 
-        // Radial areole axes
         for (let k = 0; k < ribs; k++) {
           const theta = (k / ribs) * Math.PI * 2 - t * 0.05;
           ctx.beginPath();
@@ -183,29 +185,47 @@ export function GenerativeArtCanvas({mode, seed}: GenerativeArtCanvasProps) {
       ctx.restore();
     };
 
-    if (prefersReducedMotion) {
-      renderFrame(0);
+    if (!isPlaying) {
+      renderFrame(timeRef.current);
       return;
     }
 
     const tick = () => {
-      time += 0.012;
-      renderFrame(time);
+      if (cancelled) return;
+      timeRef.current += 0.012;
+      renderFrame(timeRef.current);
       animationFrameId = window.requestAnimationFrame(tick);
     };
 
     animationFrameId = window.requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(animationFrameId);
     };
-  }, [mode, seed]);
+  }, [mode, seed, isPlaying]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-label="Interactive botanical generative geometry preview"
-      className="w-full h-[300px] sm:h-[340px] block bg-[#0a0f0c]"
-    />
+    <div className="relative">
+      <canvas
+        ref={canvasRef}
+        aria-label="Interactive botanical generative geometry preview"
+        className="w-full h-[300px] sm:h-[340px] block bg-[#0a0f0c]"
+      />
+      <button
+        type="button"
+        onClick={() => setIsPlaying((prev) => !prev)}
+        aria-pressed={isPlaying}
+        aria-label={isPlaying ? 'Pausar animación' : 'Reproducir animación'}
+        className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium bg-[#090c0a]/90 hover:bg-[#141c17] text-neutral-200 border border-[#1d2721] backdrop-blur-sm transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+      >
+        {isPlaying ? (
+          <Pause className="w-3 h-3 text-amber-400" aria-hidden="true" />
+        ) : (
+          <Play className="w-3 h-3 text-amber-400" aria-hidden="true" />
+        )}
+        <span>{isPlaying ? 'Pausar' : 'Reproducir'}</span>
+      </button>
+    </div>
   );
 }
