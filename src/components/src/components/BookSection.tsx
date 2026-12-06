@@ -9,7 +9,7 @@ const BOOK = {
       kicker: 'Publication',
       title: 'Mescaline',
       description:
-        'A journey through generative art: systems, botanical geometry and algorithms that draw themselves. Available as a digital edition for instant reading and in print on demand.',
+        'A journey through generative art: systems, botanical geometry and algorithms that draw . Available as a digital edition for instant reading and in print on demand.',
       cta: 'View on Amazon',
       note: 'Digital and print editions available',
       coverAlt: 'Mescaline book cover',
@@ -18,7 +18,7 @@ const BOOK = {
       kicker: 'Publicación',
       title: 'Mescaline',
       description:
-        'Un recorrido por el arte generativo: sistemas, geometría botánica y algoritmos que dibujan solos. Disponible en edición digital para lectura inmediata y en impresión bajo demanda.',
+        'Un recorrido por el arte generativo: sistemas, geometría botánica y algoritmos que dibujan . Disponible en edición digital para lectura inmediata y en impresión bajo demanda.',
       cta: 'Ver en Amazon',
       note: 'Ediciones digital e impresa disponibles',
       coverAlt: 'Portada del libro Mescaline',
