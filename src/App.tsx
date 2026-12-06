@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {Globe} from 'lucide-react';
 import {BookEdition, CONTENT, EXTERNAL_LINKS, Language} from './data/content';
 import {MonographHero} from './components/MonographHero';
+import {BookSection} from './components/BookSection';
 import {ScienceSection} from './components/ScienceSection';
 import {GenerativeArtSection} from './components/GenerativeArtSection';
 import {PatronageSection} from './components/PatronageSection';
@@ -131,6 +132,8 @@ export default function App() {
           showToc={showToc}
           onToggleToc={() => setShowToc((prev) => !prev)}
         />
+
+        <BookSection lang={lang} />
 
         <ScienceSection copy={copy.science} />
 
